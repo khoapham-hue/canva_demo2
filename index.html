@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canva Academy Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .canvas-container { transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .step-transition { transition: all 0.3s ease; }
+        .dot-pattern {
+            background-image: radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900">
+
+    <div class="min-h-screen flex flex-col items-center py-12 px-4">
+        <!-- Header -->
+        <div class="max-w-5xl w-full mb-10 text-center">
+            <h1 class="text-4xl md:text-6xl font-black text-indigo-900 mb-4 tracking-tighter flex items-center justify-center gap-4">
+                <span class="bg-indigo-600 text-white px-4 rounded-2xl shadow-lg">C</span>
+                <span>CANVA ACADEMY</span>
+            </h1>
+            <p class="text-slate-500 text-lg font-medium">Hệ thống thực hành thiết kế trực quan đa phương thức</p>
+        </div>
+
+        <div class="max-w-7xl w-full grid grid-cols-1 xl:grid-cols-12 gap-10">
+            
+            <!-- Left Column: Instruction Card -->
+            <div id="instruction-card" class="xl:col-span-5 bg-white rounded-[3rem] shadow-2xl overflow-hidden flex flex-col border border-indigo-50">
+                <div id="step-content-area" class="p-8 sm:p-12 flex-1 step-transition">
+                    <div class="flex items-center justify-between mb-10">
+                        <div id="step-icon-container" class="p-5 bg-white rounded-3xl shadow-xl text-indigo-600 border border-indigo-50">
+                            <!-- Icon dynamic -->
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs font-black text-indigo-300 uppercase tracking-widest mb-1">Cấp độ</p>
+                            <div class="flex items-center gap-2">
+                                <div id="current-step-num" class="text-3xl font-black text-indigo-900">1</div>
+                                <div class="text-slate-400 text-sm font-bold">/ 7</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 id="step-title" class="text-4xl font-black text-slate-900 mb-6 tracking-tight leading-none">Tiêu đề bước</h2>
+                    <p id="step-description" class="text-slate-500 mb-10 leading-relaxed text-lg font-medium">Mô tả bước hướng dẫn.</p>
+
+                    <div id="step-details" class="space-y-4">
+                        <!-- Details items dynamic -->
+                    </div>
+                </div>
+
+                <!-- Footer Nav -->
+                <div class="p-8 bg-white flex items-center justify-between border-t border-slate-50">
+                    <button onclick="prevStep()" id="prev-btn" class="group flex items-center gap-2 text-slate-400 hover:text-indigo-600 disabled:opacity-30 transition-all font-black uppercase text-xs tracking-widest">
+                        <div class="p-2 rounded-full border-2 border-slate-100 group-hover:border-indigo-200">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </div>
+                        Lùi lại
+                    </button>
+
+                    <div id="progress-dots" class="flex gap-2">
+                        <!-- Dots dynamic -->
+                    </div>
+
+                    <button onclick="nextStep()" id="next-btn" class="px-10 py-4 rounded-[1.5rem] font-black text-white transition-all shadow-xl active:scale-95 flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700">
+                        <span id="next-btn-text">Kế tiếp</span>
+                        <i data-lucide="chevron-right" id="next-btn-icon" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Editor Simulator -->
+            <div class="xl:col-span-7 bg-slate-900 rounded-[3rem] shadow-2xl p-10 flex flex-col border-t-4 border-indigo-500/30">
+                <div class="flex items-center justify-between mb-8">
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-2 text-indigo-400 mb-1">
+                            <i data-lucide="mouse-pointer-2" class="w-4 h-4"></i>
+                            <span class="text-[10px] font-black uppercase tracking-[0.3em]">Editor Simulator v2.5</span>
+                        </div>
+                        <p id="action-label" class="text-white font-bold text-sm text-indigo-200">Hành động: Đang khởi tạo...</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <div class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[9px] font-black text-white/40 uppercase tracking-widest">Live Preview</div>
+                    </div>
+                </div>
+
+                <div class="flex-1 bg-slate-800/40 rounded-[2.5rem] border border-white/10 p-10 flex flex-col relative overflow-hidden backdrop-blur-3xl dot-pattern">
+                    <!-- Instruction Bubble -->
+                    <div class="absolute top-6 right-6 flex items-center gap-3 bg-indigo-600/20 text-indigo-300 px-5 py-3 rounded-2xl border border-indigo-500/20 max-w-[250px] z-10">
+                        <i data-lucide="lightbulb" class="w-10 h-10 text-yellow-400 shrink-0"></i>
+                        <p id="practice-hint" class="text-[11px] font-bold leading-tight">Gợi ý thực hành...</p>
+                    </div>
+                    
+                    <!-- Main Interactive Area -->
+                    <div id="simulator-viewport" class="flex-1 mt-10 flex flex-col items-center justify-center">
+                        <!-- Dynamic Simulator Content -->
+                    </div>
+                </div>
+                
+                <div class="mt-8 flex justify-center gap-10">
+                    <div class="flex items-center gap-2 text-white/30 italic text-[11px]">
+                        <i data-lucide="maximize-2" class="w-3 h-3"></i>
+                        <span>Tương tác trực tiếp</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-white/30 italic text-[11px]">
+                        <i data-lucide="zap" class="w-3 h-3"></i>
+                        <span>Mô phỏng tính năng thực</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const steps = [
+            {
+                id: 1,
+                title: "Khởi đầu & Đăng ký",
+                icon: "home",
+                content: "Truy cập trang web Canva.com và tạo tài khoản miễn phí của bạn để bắt đầu hành trình thiết kế.",
+                details: ["Truy cập www.canva.com", "Chọn 'Đăng ký' ở góc trên", "Chọn Google hoặc Facebook"],
+                practice: "Nhấp vào nút 'Tiếp tục với Google' để mô phỏng quá trình đăng nhập nhanh.",
+                color: "bg-blue-50"
+            },
+            {
+                id: 2,
+                title: "Chọn mẫu thiết kế",
+                icon: "layout",
+                content: "Canva cung cấp hàng ngàn mẫu có sẵn cho mọi nhu cầu từ mạng xã hội đến in ấn.",
+                details: ["Tìm kiếm mẫu theo từ khóa", "Chọn kích thước chuẩn", "Xem trước các mẫu gợi ý"],
+                practice: "Chọn một định dạng khung hình để xem Canva thiết lập không gian làm việc.",
+                color: "bg-purple-50"
+            },
+            {
+                id: 3,
+                title: "Tùy chỉnh thành phần",
+                icon: "plus-circle",
+                content: "Thêm các biểu tượng, hình dạng và đồ họa sinh động từ thư viện 'Thành phần'.",
+                details: ["Mở tab Elements", "Kéo thả hình khối", "Thay đổi màu sắc đối tượng"],
+                practice: "Thử thêm các hình khối và thay đổi màu sắc của chúng bằng công cụ bên trên.",
+                color: "bg-pink-50"
+            },
+            {
+                id: 4,
+                title: "Làm việc với hình ảnh",
+                icon: "image",
+                content: "Tải lên hình ảnh cá nhân hoặc chọn từ kho ảnh chất lượng cao của Canva.",
+                details: ["Tải ảnh từ máy tính", "Kéo vào khung (Frames)", "Chỉnh sửa bộ lọc"],
+                practice: "Nhấp 'Tải ảnh lên' để xem cách Canva tự động cắt ảnh vào khung tròn chuyên nghiệp.",
+                color: "bg-orange-50"
+            },
+            {
+                id: 5,
+                title: "Văn bản & Kiểu chữ",
+                icon: "type",
+                content: "Thông điệp của bạn sẽ nổi bật hơn với hàng trăm bộ font chữ và hiệu ứng chữ.",
+                details: ["Nhấn phím T để thêm chữ", "Thay đổi kiểu chữ (Fonts)", "Chỉnh kích thước và màu sắc"],
+                practice: "Nhập nội dung vào ô và thay đổi kiểu chữ để xem phong cách thay đổi.",
+                color: "bg-indigo-50"
+            },
+            {
+                id: 6,
+                title: "Màu sắc & Thương hiệu",
+                icon: "palette",
+                content: "Sử dụng bảng màu hài hòa giúp thiết kế của bạn trông đồng bộ và chuyên nghiệp.",
+                details: ["Chọn bảng màu gợi ý", "Đổi màu nền đồng nhất", "Lưu mã màu thương hiệu"],
+                practice: "Chọn các ô màu để thay đổi màu sắc chủ đạo cho toàn bộ bản thiết kế của bạn.",
+                color: "bg-teal-50"
+            },
+            {
+                id: 7,
+                title: "Xuất bản & Chia sẻ",
+                icon: "download",
+                content: "Khi đã hài lòng, bạn có thể tải xuống với nhiều định dạng chất lượng cao.",
+                details: ["Nhấn nút Chia sẻ (Share)", "Chọn định dạng PNG/PDF", "Tải xuống hoặc gửi link"],
+                practice: "Nhấn nút 'Tải xuống ngay' để hoàn thành khóa thực hành cơ bản này.",
+                color: "bg-green-50"
+            }
+        ];
+
+        let currentStepIdx = 0;
+        let canvasState = {
+            format: '1:1',
+            elements: [],
+            hasImage: false,
+            text: 'Thiết kế của tôi',
+            font: 'font-sans',
+            bgColor: '#ffffff',
+            selectedElId: null
+        };
+
+        function init() {
+            renderStep();
+            lucide.createIcons();
+        }
+
+        function renderStep() {
+            const step = steps[currentStepIdx];
+            
+            // Update Text
+            document.getElementById('current-step-num').innerText = step.id;
+            document.getElementById('step-title').innerText = step.title;
+            document.getElementById('step-description').innerText = step.content;
+            document.getElementById('action-label').innerText = `Hành động: ${step.title}`;
+            document.getElementById('practice-hint').innerText = step.practice;
+            
+            // Update Colors & Icon
+            const contentArea = document.getElementById('step-content-area');
+            contentArea.className = `p-8 sm:p-12 flex-1 step-transition ${step.color}`;
+            
+            const iconContainer = document.getElementById('step-icon-container');
+            iconContainer.innerHTML = `<i data-lucide="${step.icon}" class="w-8 h-8"></i>`;
+
+            // Update Details
+            const detailsList = document.getElementById('step-details');
+            detailsList.innerHTML = step.details.map(d => `
+                <div class="flex items-center space-x-4 bg-white/80 p-4 rounded-3xl border border-white shadow-sm">
+                    <div class="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center">
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-green-600"></i>
+                    </div>
+                    <span class="font-bold text-slate-700">${d}</span>
+                </div>
+            `).join('');
+
+            // Update Progress Dots
+            document.getElementById('progress-dots').innerHTML = steps.map((_, i) => `
+                <div class="h-2 rounded-full transition-all duration-500 ${i === currentStepIdx ? 'w-10 bg-indigo-600' : 'w-2 bg-slate-200'}"></div>
+            `).join('');
+
+            // Update Buttons
+            document.getElementById('prev-btn').disabled = currentStepIdx === 0;
+            const nextBtnText = document.getElementById('next-btn-text');
+            const nextBtn = document.getElementById('next-btn');
+            if (currentStepIdx === steps.length - 1) {
+                nextBtnText.innerText = "Hoàn tất";
+                nextBtn.className = "px-10 py-4 rounded-[1.5rem] font-black text-white transition-all shadow-xl active:scale-95 flex items-center gap-2 bg-green-500 shadow-green-200";
+                document.getElementById('next-btn-icon').setAttribute('data-lucide', 'check');
+            } else {
+                nextBtnText.innerText = "Kế tiếp";
+                nextBtn.className = "px-10 py-4 rounded-[1.5rem] font-black text-white transition-all shadow-xl active:scale-95 flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 shadow-indigo-200";
+                document.getElementById('next-btn-icon').setAttribute('data-lucide', 'chevron-right');
+            }
+
+            renderSimulator();
+            lucide.createIcons();
+        }
+
+        function renderSimulator() {
+            const viewport = document.getElementById('simulator-viewport');
+            viewport.innerHTML = ''; // Clear
+
+            switch(currentStepIdx) {
+                case 0: // Register
+                    viewport.innerHTML = `
+                        <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-xs text-center animate-in zoom-in duration-300">
+                            <h3 class="font-black text-slate-800 mb-6 uppercase text-sm tracking-widest">Đăng ký thành viên</h3>
+                            <button onclick="simulateAction('registered')" class="w-full flex items-center justify-center gap-3 border-2 border-slate-100 p-4 rounded-2xl hover:bg-slate-50 transition-all mb-4 group">
+                                <span class="w-4 h-4 bg-red-500 rounded-full group-hover:scale-125 transition-transform"></span>
+                                <span class="font-bold text-slate-600">Tiếp tục với Google</span>
+                            </button>
+                            <div id="reg-success" class="hidden text-green-600 font-bold text-xs flex items-center justify-center gap-2">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i> Thành công!
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 1: // Format
+                    viewport.innerHTML = `
+                        <div class="w-full h-full flex flex-col items-center">
+                            <div class="flex gap-4 mb-10">
+                                <button onclick="setFormat('1:1')" class="p-4 rounded-2xl border-2 ${canvasState.format === '1:1' ? 'border-blue-500 bg-blue-500/10' : 'border-white/10'} text-white">
+                                    <div class="w-10 h-10 bg-white/20 rounded mx-auto mb-2"></div>
+                                    <span class="text-[10px] font-bold">1:1 (Vuông)</span>
+                                </button>
+                                <button onclick="setFormat('9:16')" class="p-4 rounded-2xl border-2 ${canvasState.format === '9:16' ? 'border-blue-500 bg-blue-500/10' : 'border-white/10'} text-white">
+                                    <div class="w-6 h-10 bg-white/20 rounded mx-auto mb-2"></div>
+                                    <span class="text-[10px] font-bold">9:16 (Story)</span>
+                                </button>
+                            </div>
+                            <div class="flex-1 w-full flex items-center justify-center">
+                                <div id="preview-box" class="bg-white shadow-2xl transition-all duration-500" style="aspect-ratio: ${canvasState.format}; height: 80%;"></div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 2: // Elements
+                    viewport.innerHTML = `
+                        <div class="w-full h-full flex flex-col space-y-4">
+                            <div class="flex gap-3 bg-white/5 p-3 rounded-2xl border border-white/10">
+                                <button onclick="addEl('circle')" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl text-xs font-bold">⚪ Tròn</button>
+                                <button onclick="addEl('square')" class="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-xl text-xs font-bold">⬜ Vuông</button>
+                                <div class="w-px h-6 bg-white/10"></div>
+                                <input type="color" onchange="updateElColor(this.value)" class="w-8 h-8 rounded cursor-pointer bg-transparent border-none">
+                                <button onclick="clearEl()" class="text-red-400 p-2"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="flex-1 bg-white rounded-3xl relative overflow-hidden shadow-inner" id="element-canvas">
+                                ${canvasState.elements.map(el => `
+                                    <div onclick="selectEl(${el.id})" class="absolute shadow-lg cursor-move" style="top:${el.y}%; left:${el.x}%; width:40px; height:40px; background-color:${el.color}; border:${canvasState.selectedElId === el.id ? '3px solid #6366f1' : 'none'}; border-radius: ${el.type==='circle'?'50%':'4px'}"></div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 3: // Image
+                    viewport.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full space-y-8">
+                            <div class="w-48 h-48 rounded-full border-8 border-white bg-slate-700 overflow-hidden shadow-2xl transition-all duration-700">
+                                ${canvasState.hasImage ? 
+                                    `<img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=400" class="w-full h-full object-cover animate-in zoom-in duration-500">` : 
+                                    `<div class="h-full flex flex-col items-center justify-center text-white/20">
+                                        <i data-lucide="image" class="w-12 h-12 mb-2"></i>
+                                        <span class="text-[10px] font-black uppercase tracking-tighter">Photo Frame</span>
+                                    </div>`
+                                }
+                            </div>
+                            <button onclick="simulateAction('upload')" class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-4 rounded-2xl font-black flex items-center gap-3 shadow-xl transition-all active:scale-95">
+                                <i data-lucide="upload" class="w-5 h-5"></i> Tải ảnh lên ngay
+                            </button>
+                        </div>
+                    `;
+                    break;
+                case 4: // Text
+                    viewport.innerHTML = `
+                        <div class="w-full h-full flex flex-col space-y-4">
+                            <div class="flex gap-2 bg-white/5 p-3 rounded-2xl border border-white/10">
+                                <select onchange="canvasState.font=this.value; renderSimulator();" class="bg-slate-800 text-white text-xs p-2 rounded-xl border-none outline-none flex-1">
+                                    <option value="font-sans">Sans Serif (Hiện đại)</option>
+                                    <option value="font-serif">Serif (Cổ điển)</option>
+                                    <option value="font-mono">Monospace (Mã hóa)</option>
+                                </select>
+                            </div>
+                            <textarea oninput="canvasState.text=this.value; renderSimulator();" class="bg-white/10 border border-white/20 p-4 rounded-2xl text-white outline-none focus:border-indigo-500 transition-all resize-none" placeholder="Nhập lời chào của bạn...">${canvasState.text}</textarea>
+                            <div class="flex-1 bg-white rounded-3xl flex items-center justify-center p-6 shadow-inner">
+                                <h2 class="text-4xl font-bold text-center break-words ${canvasState.font} text-slate-800">${canvasState.text || 'Nhập chữ...'}</h2>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 5: // Color
+                    const colors = ['#FFADAD', '#FFD6A5', '#FDFFB6', '#CAFFBF', '#9BF6FF', '#A0C4FF', '#BDB2FF', '#FFC6FF'];
+                    viewport.innerHTML = `
+                        <div class="w-full h-full flex flex-col space-y-6">
+                            <div class="grid grid-cols-4 gap-3">
+                                ${colors.map(c => `
+                                    <button onclick="setBackground('${c}')" class="aspect-square rounded-2xl border-4 transition-all ${canvasState.bgColor === c ? 'border-white scale-110' : 'border-transparent'}" style="background-color: ${c}"></button>
+                                `).join('')}
+                            </div>
+                            <div class="flex-1 rounded-[3rem] shadow-2xl transition-all duration-700 border-4 border-white/20 relative flex items-center justify-center overflow-hidden" style="background-color: ${canvasState.bgColor}">
+                                <i data-lucide="palette" class="w-20 h-20 text-black/10"></i>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 6: // Download
+                    viewport.innerHTML = `
+                        <div class="flex flex-col items-center justify-center h-full space-y-8">
+                            <div class="relative group">
+                                <div class="w-48 h-60 bg-white shadow-2xl rounded-2xl p-4 flex flex-col rotate-3 transition-transform hover:rotate-0">
+                                    <div class="h-32 rounded-lg mb-4 flex items-center justify-center" style="background-color: ${canvasState.bgColor}">
+                                        ${canvasState.hasImage ? '<div class="w-10 h-10 rounded-full bg-white/50"></div>' : ''}
+                                    </div>
+                                    <div class="h-2 w-full bg-slate-100 rounded mb-2"></div>
+                                    <div class="h-2 w-2/3 bg-slate-100 rounded"></div>
+                                </div>
+                                <div class="absolute -top-4 -right-4 bg-yellow-400 text-black font-black px-4 py-2 rounded-xl shadow-lg animate-bounce">XONG!</div>
+                            </div>
+                            <button onclick="simulateAction('finish')" class="bg-green-600 hover:bg-green-700 text-white px-10 py-4 rounded-[2rem] font-black flex items-center gap-3 shadow-2xl transition-all active:scale-95">
+                                <i data-lucide="download" class="w-6 h-6"></i> Tải xuống PNG
+                            </button>
+                        </div>
+                    `;
+                    break;
+            }
+            lucide.createIcons();
+        }
+
+        // Logic Actions
+        function nextStep() {
+            if (currentStepIdx < steps.length - 1) {
+                currentStepIdx++;
+                renderStep();
+            }
+        }
+        function prevStep() {
+            if (currentStepIdx > 0) {
+                currentStepIdx--;
+                renderStep();
+            }
+        }
+        function simulateAction(type) {
+            if(type === 'registered') document.getElementById('reg-success').classList.remove('hidden');
+            if(type === 'upload') { canvasState.hasImage = true; renderSimulator(); }
+            if(type === 'finish') alert('🎉 Chúc mừng! Bạn đã hoàn thành bản thiết kế mô phỏng.');
+        }
+        function setFormat(f) { canvasState.format = f; renderSimulator(); }
+        function addEl(type) {
+            canvasState.elements.push({id: Date.now(), type, color: '#6366f1', x: 20 + Math.random()*50, y: 20 + Math.random()*50});
+            renderSimulator();
+        }
+        function selectEl(id) { canvasState.selectedElId = id; renderSimulator(); }
+        function updateElColor(c) {
+            if(!canvasState.selectedElId) return;
+            canvasState.elements = canvasState.elements.map(el => el.id === canvasState.selectedElId ? {...el, color: c} : el);
+            renderSimulator();
+        }
+        function clearEl() { canvasState.elements = []; canvasState.selectedElId = null; renderSimulator(); }
+        function setBackground(c) { canvasState.bgColor = c; renderSimulator(); }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
